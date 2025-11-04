@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      /* Light Mode Colors (Default like WA Web) */
+      --wa-bg-primary: #f0f2f5;
+      --wa-bg-secondary: #e5ddd5;
+      --wa-surface: #ffffff;
+      --wa-surface-hover: #f8f9fa;
+      --wa-primary: #00a884;
+      --wa-primary-hover: #008c72;
+      --wa-text-primary: #111827;
+      --wa-text-secondary: #667781;
+      --wa-text-tertiary: #8696a0;
+      --wa-border: #e1e5e9;
+      --wa-input-bg: #ffffff;
+      --wa-card-bg: #ffffff;
+      --wa-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+      --wa-error-bg: #fef2f2;
+      --wa-error-border: #fecaca;
+      --wa-error-text: #dc2626;
+    }
+    
+    /* Dark Mode Colors */
+    .dark-mode {
+      --wa-bg-primary: #111b21;
+      --wa-bg-secondary: #0b141a;
+      --wa-surface: #202c33;
+      --wa-surface-hover: #2a3942;
+      --wa-primary: #00a884;
+      --wa-primary-hover: #008c72;
+      --wa-text-primary: #e9edef;
+      --wa-text-secondary: #8696a0;
+      --wa-text-tertiary: #667781;
+      --wa-border: rgba(134, 150, 160, 0.15);
+      --wa-input-bg: rgba(32, 44, 51, 0.8);
+      --wa-card-bg: #202c33;
+      --wa-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --wa-error-bg: rgba(139, 69, 19, 0.3);
+      --wa-error-border: rgba(185, 28, 28, 0.5);
+      --wa-error-text: #fca5a5;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--wa-bg-primary);
+      color: var(--wa-text-primary);
+      transition: all 0.3s ease;
+    }
+    
+    .wa-surface {
+      background-color: var(--wa-surface);
+      border-color: var(--wa-border);
+    }
+    
+    .wa-surface:hover {
+      background-color: var(--wa-surface-hover);
+    }
+    
+    .wa-primary {
+      background-color: var(--wa-primary);
+    }
+    
+    .wa-primary:hover {
+      background-color: var(--wa-primary-hover);
+    }
+    
+    .wa-input {
+      background-color: var(--wa-input-bg);
+      border-color: var(--wa-border);
+      color: var(--wa-text-primary);
+    }
+    
+    .wa-input::placeholder {
+      color: var(--wa-text-tertiary);
+    }
+    
+    .wa-input:focus {
+      border-color: var(--wa-primary);
+      box-shadow: 0 0 0 2px rgba(0, 168, 132, 0.2);
+    }
+    
+    .wa-card {
+      background-color: var(--wa-card-bg);
+      border-color: var(--wa-border);
+      box-shadow: var(--wa-shadow);
+    }
+    
+    .wa-text-primary { color: var(--wa-text-primary); }
+    .wa-text-secondary { color: var(--wa-text-secondary); }
+    .wa-text-tertiary { color: var(--wa-text-tertiary); }
+    
+    .wa-error {
+      background-color: var(--wa-error-bg);
+      border-color: var(--wa-error-border);
+      color: var(--wa-error-text);
+    }
+    
+    /* Theme Toggle Switch */
+    .theme-switch {
+      position: relative;
+      width: 50px;
+      height: 24px;
+      background: var(--wa-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .theme-switch::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      background: var(--wa-primary);
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+    
+    .dark-mode .theme-switch::before {
+      transform: translateX(26px);
+    }
+    
+    .loading-dots {
+      animation: loading 1.4s ease-in-out infinite both;
+    }
+    
+    .loading-dots:nth-child(1) { animation-delay: -0.32s; }
+    .loading-dots:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes loading {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* WhatsApp Official Badge */
+    .wa-official-badge {
+      background: linear-gradient(135deg, #00a884 0%, #00d856 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  
+  <!-- Header with Logo -->
+  <div class="p-6">
+    <div class="flex items-center justify-between max-w-6xl mx-auto">
+      <div class="flex items-center space-x-3">
+        <svg class="w-8 h-8" style="color: var(--wa-primary)" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.516"/>
+        </svg>
+        <span class="text-2xl font-normal wa-official-badge">WhatsApp</span>
+      </div>
+      
+      <!-- Theme Toggle -->
+      <div class="flex items-center space-x-3">
+        <svg class="w-4 h-4 wa-text-tertiary" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+        </svg>
+        <div class="theme-switch" onclick="toggleTheme()"></div>
+        <svg class="w-4 h-4 wa-text-tertiary" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Form -->
+  <div id="loginForm" class="flex items-center justify-center p-4 min-h-[80vh]">
+    <div class="wa-card rounded-3xl p-8 max-w-md w-full border">
+      <div class="text-center mb-8">
+        <div class="w-16 h-16 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.516"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-normal wa-text-primary mb-2">Login to WhatsApp Web Gateway</h1>
+        <p class="wa-text-secondary text-sm">Enter your credentials to access the gateway</p>
+      </div>
+
+      <div id="error-message" class="hidden wa-error px-4 py-3 rounded-lg mb-4 border text-sm">
+        <strong>Error!</strong> Username atau password salah.
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <input 
+            type="text" 
+            id="username" 
+            name="username" 
+            required 
+            class="w-full px-4 py-3 wa-input border rounded-lg transition duration-200 text-sm"
+            placeholder="Username"
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="relative">
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            required 
+            class="w-full px-4 py-3 wa-input border rounded-lg transition duration-200 pr-12 text-sm"
+            placeholder="Password"
+            autocomplete="current-password"
+          >
+          <button 
+            type="button" 
+            onclick="togglePassword()"
+            class="absolute inset-y-0 right-0 pr-3 flex items-center wa-text-tertiary hover:wa-text-secondary"
+          >
+            <svg class="w-4 h-4" id="eyeIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button 
+          type="submit" 
+          id="loginBtn"
+          class="w-full wa-primary text-white py-3 px-4 rounded-lg font-medium transition duration-200 transform hover:scale-[1.01] shadow-sm text-sm"
+        >
+          Log in
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="hidden">
+    <!-- Main Card -->
+    <div class="max-w-5xl mx-auto p-6">
+      <div class="wa-card rounded-3xl border overflow-hidden">
+        
+        <!-- Header Section -->
+        <div class="p-8 border-b wa-text-secondary">
+          <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-normal wa-text-primary">Steps to log in</h1>
+            <button onclick="logoutSession()" class="wa-text-primary hover:wa-text-secondary transition-colors text-sm underline">
+              Logout from system
+            </button>
+          </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="grid lg:grid-cols-2 gap-0">
+          
+          <!-- Left Side - Instructions -->
+          <div class="p-8 space-y-6">
+            
+            <!-- API Token Section -->
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 mb-6">
+              <h3 class="text-sm font-medium wa-text-primary mb-3 flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"></path>
+                </svg>
+                API Token Management
+              </h3>
+              
+              <div class="space-y-3">
+                <!-- Generate Token Form -->
+                <div class="flex space-x-2">
+                  <input 
+                    type="text" 
+                    id="tokenName" 
+                    placeholder="Token name (e.g., 'Mobile App')"
+                    class="flex-1 px-3 py-2 text-xs border rounded wa-input"
+                  >
+                  <button onclick="generateToken()" class="wa-primary text-white px-3 py-2 rounded text-xs font-medium">
+                    Generate
+                  </button>
+                </div>
+                
+                <!-- Token List -->
+                <div id="tokenList" class="space-y-2 max-h-32 overflow-y-auto">
+                  <!-- Tokens will be loaded here -->
+                </div>
+                
+                <!-- API Documentation Link -->
+                <div class="text-center pt-2 border-t">
+                  <a href="/api/docs" target="_blank" class="text-blue-600 hover:underline text-xs">
+                    📖 View API Documentation
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <span class="wa-text-primary font-medium text-sm">1</span>
+                </div>
+                <div class="flex-1">
+                  <p class="wa-text-primary text-sm leading-relaxed">
+                    Open WhatsApp 
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-green-100 mx-1">
+                      <svg class="w-3 h-3 text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.465 3.516"/>
+                      </svg>
+                    </span>
+                    on your phone
+                  </p>
+                </div>
+              </div>
+              
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <span class="wa-text-primary font-medium text-sm">2</span>
+                </div>
+                <div class="flex-1">
+                  <p class="wa-text-primary text-sm leading-relaxed">
+                    On Android tap <strong>Menu</strong> 
+                    <svg class="w-4 h-4 inline mx-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z"></path>
+                    </svg>
+                    or on iPhone tap <strong>Settings</strong>
+                    <svg class="w-4 h-4 inline mx-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"></path>
+                    </svg>
+                  </p>
+                </div>
+              </div>
+              
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <span class="wa-text-primary font-medium text-sm">3</span>
+                </div>
+                <div class="flex-1">
+                  <p class="wa-text-primary text-sm leading-relaxed">
+                    Tap <strong>Linked devices</strong>, then <strong>Link device</strong>
+                  </p>
+                </div>
+              </div>
+              
+              <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                  <span class="wa-text-primary font-medium text-sm">4</span>
+                </div>
+                <div class="flex-1">
+                  <p class="wa-text-primary text-sm leading-relaxed">
+                    Scan the QR code to confirm
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Stay logged in checkbox -->
+            <div class="flex items-center space-x-3 pt-4">
+              <input type="checkbox" id="stayLoggedIn" class="rounded border-gray-300" checked>
+              <label for="stayLoggedIn" class="wa-text-primary text-sm cursor-pointer">
+                Stay logged in on this browser
+              </label>
+              <svg class="w-4 h-4 wa-text-tertiary cursor-help" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+
+            <!-- Connection Status -->
+            <div id="connectionStatus" class="mt-6 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+              <div class="flex items-center space-x-3">
+                <div class="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                <span class="wa-text-secondary text-xs">Waiting for connection...</span>
+              </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="pt-4 space-y-2">
+              <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-lg transition-all duration-200 text-sm font-medium border border-red-200">
+                🔴 Logout WhatsApp
+              </button>
+              
+              <button onclick="forceClearWA()" class="w-full bg-orange-50 hover:bg-orange-100 text-orange-600 px-4 py-2 rounded-lg text-sm transition-all duration-200 font-medium border border-orange-200">
+                🗑️ Reset Session WhatsApp
+              </button>
+              
+              <div id="status" class="text-center wa-text-tertiary text-xs mt-3 min-h-[16px]"></div>
+            </div>
+          </div>
+
+          <!-- Right Side - QR Code -->
+          <div class="p-8 flex flex-col items-center justify-center bg-gray-50 border-l">
+            <div id="qrcode" class="bg-white p-6 rounded-2xl shadow-sm border flex items-center justify-center min-h-[280px] min-w-[280px]">
+              <!-- Loading State -->
+              <div id="loadingState" class="text-center">
+                <div class="flex justify-center space-x-1 mb-4">
+                  <div class="w-2 h-2 rounded-full loading-dots" style="background-color: var(--wa-primary)"></div>
+                  <div class="w-2 h-2 rounded-full loading-dots" style="background-color: var(--wa-primary)"></div>
+                  <div class="w-2 h-2 rounded-full loading-dots" style="background-color: var(--wa-primary)"></div>
+                </div>
+                <p class="text-gray-500 text-xs">Loading QR code...</p>
+              </div>
+            </div>
+            
+            <!-- Phone login link -->
+            <div class="mt-6 text-center">
+              <button class="wa-text-primary hover:underline text-sm font-medium">
+                Log in with phone number →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center p-6">
+      <div class="flex items-center justify-center space-x-2 wa-text-tertiary text-xs">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+          <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+        </svg>
+        <span>Your personal messages are end-to-end encrypted</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State management
+    let isLoggedIn = false;
+
+    // Theme management
+    function initTheme() {
+      const savedTheme = localStorage.getItem('wa-theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('wa-theme', isDark ? 'dark' : 'light');
+    }
+
+    // Check if already logged in
+    async function checkLoginStatus() {
+      console.log('🔍 Checking login status...');
+      try {
+        const res = await fetch('/qr');
+        console.log('📡 QR endpoint response status:', res.status);
+        
+        if (res.status === 200) {
+          console.log('✅ User is logged in');
+          showDashboard();
+        } else if (res.status === 401) {
+          console.log('❌ User not logged in');
+          showLogin();
+        } else {
+          console.log('⚠️ Unexpected response, showing login');
+          showLogin();
+        }
+      } catch (error) {
+        console.error('❌ Error checking login status:', error);
+        showLogin();
+      }
+    }
+
+    // Toggle password visibility
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      
+      if (type === 'password') {
+        eyeIcon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        `;
+      } else {
+        eyeIcon.innerHTML = `
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+        `;
+      }
+    }
+
+    // Handle login form submission
+    async function handleLogin(event) {
+      event.preventDefault();
+      
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const loginBtn = document.getElementById('loginBtn');
+      const errorMsg = document.getElementById('error-message');
+      
+      console.log('🔐 Attempting login with:', { username, passwordLength: password.length });
+      
+      errorMsg.classList.add('hidden');
+      loginBtn.innerHTML = 'Logging in...';
+      loginBtn.disabled = true;
+      
+      try {
+        const params = new URLSearchParams();
+        params.append('username', username);
+        params.append('password', password);
+        
+        const response = await fetch('/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: params
+        });
+        
+        console.log('📡 Login response status:', response.status);
+        const data = await response.json();
+        console.log('📡 Login response data:', data);
+        
+        if (data.success) {
+          console.log('✅ Login successful');
+          showDashboard();
+        } else {
+          console.log('❌ Login failed:', data.error);
+          errorMsg.classList.remove('hidden');
+          loginBtn.innerHTML = 'Log in';
+          loginBtn.disabled = false;
+        }
+      } catch (error) {
+        console.error('❌ Login error:', error);
+        errorMsg.classList.remove('hidden');
+        loginBtn.innerHTML = 'Log in';
+        loginBtn.disabled = false;
+      }
+    }
+
+    // Show login form
+    function showLogin() {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('dashboard').classList.add('hidden');
+      document.getElementById('username').focus();
+      isLoggedIn = false;
+      
+      if (window.qrInterval) clearInterval(window.qrInterval);
+    }
+
+    // API Token Management Functions
+    async function generateToken() {
+      const tokenName = document.getElementById('tokenName').value.trim();
+      
+      if (!tokenName) {
+        alert('Please enter a token name');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/api/tokens', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: tokenName,
+            description: `Generated on ${new Date().toLocaleDateString()}`
+          })
+        });
+        
+        // Check if response is ok
+        if (!response.ok) {
+          if (response.status === 401) {
+            console.log('🔒 Session expired while generating token');
+            showLogin();
+            return;
+          }
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Show token in a modal/alert (in production, use a proper modal)
+          const tokenModal = `
+🔑 Your API Token
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${data.data.token}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ IMPORTANT: Copy and save this token now!
+This is the only time you will see the full token.
+
+Click OK to copy to clipboard, then save it somewhere safe.
+          `;
+          
+          if (confirm(tokenModal)) {
+            // Copy to clipboard
+            navigator.clipboard.writeText(data.data.token).then(() => {
+              alert('✅ Token copied to clipboard!');
+            }).catch(() => {
+              // Fallback if clipboard API fails
+              prompt('Copy this token manually:', data.data.token);
+            });
+          }
+          
+          // Clear input and reload token list
+          document.getElementById('tokenName').value = '';
+          loadTokens();
+        } else {
+          alert('Error generating token: ' + data.error);
+        }
+      } catch (error) {
+        console.error('Error generating token:', error);
+        alert('Error generating token: ' + error.message);
+      }
+    }
+    
+    async function loadTokens() {
+      try {
+        const response = await fetch('/api/tokens');
+        
+        // Check if response is ok
+        if (!response.ok) {
+          if (response.status === 401) {
+            console.log('🔒 Session expired while loading tokens');
+            showLogin();
+            return;
+          }
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          const tokenList = document.getElementById('tokenList');
+          
+          if (data.data.length === 0) {
+            tokenList.innerHTML = '<p class="text-xs wa-text-tertiary">No tokens created yet</p>';
+            return;
+          }
+          
+          tokenList.innerHTML = data.data.map(token => `
+            <div class="flex items-center justify-between bg-white p-2 rounded border text-xs">
+              <div class="flex-1">
+                <div class="font-medium wa-text-primary">${token.name}</div>
+                <div class="wa-text-tertiary">${token.token} • Created: ${new Date(token.createdAt).toLocaleDateString()}</div>
+                ${token.lastUsed ? `<div class="wa-text-tertiary">Last used: ${new Date(token.lastUsed).toLocaleDateString()}</div>` : ''}
+              </div>
+              <button onclick="deleteToken('${token.token.split('...')[0]}')" class="text-red-500 hover:text-red-700 ml-2">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clip-rule="evenodd"></path>
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                </svg>
+              </button>
+            </div>
+          `).join('');
+        } else {
+          console.error('Failed to load tokens:', data.error);
+        }
+      } catch (error) {
+        console.error('Error loading tokens:', error);
+        // Don't redirect to login on network errors, only on 401
+      }
+    }
+    
+    async function deleteToken(tokenStart) {
+      if (!confirm('Are you sure you want to delete this token?')) {
+        return;
+      }
+      
+      try {
+        const deleteResponse = await fetch(`/api/tokens/${tokenStart}`, {
+          method: 'DELETE'
+        });
+        
+        const deleteData = await deleteResponse.json();
+        
+        if (deleteData.success) {
+          loadTokens(); // Reload the list
+        } else {
+          alert('Error deleting token: ' + deleteData.error);
+        }
+      } catch (error) {
+        console.error('Error deleting token:', error);
+        alert('Error deleting token');
+      }
+    }
+
+    // Show dashboard
+    function showDashboard() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      isLoggedIn = true;
+      
+      // Load tokens when dashboard is shown
+      loadTokens();
+      
+      loadQR();
+      if (window.qrInterval) clearInterval(window.qrInterval);
+      window.qrInterval = setInterval(loadQR, 5000);
+    }
+
+    // Update connection status
+    function updateConnectionStatus(status, message) {
+      const statusEl = document.getElementById('connectionStatus');
+      const statusConfig = {
+        waiting: {
+          bg: 'bg-yellow-50',
+          border: 'border-yellow-200', 
+          dot: 'bg-yellow-400',
+          animate: 'animate-pulse'
+        },
+        connected: {
+          bg: 'bg-green-50',
+          border: 'border-green-200',
+          dot: 'bg-green-400',
+          animate: ''
+        },
+        error: {
+          bg: 'bg-red-50',
+          border: 'border-red-200',
+          dot: 'bg-red-400',
+          animate: ''
+        }
+      };
+      
+      const config = statusConfig[status];
+      statusEl.className = `mt-6 p-3 rounded-lg border ${config.bg} ${config.border}`;
+      statusEl.innerHTML = `
+        <div class="flex items-center space-x-3">
+          <div class="w-2 h-2 ${config.dot} rounded-full ${config.animate}"></div>
+          <span class="wa-text-secondary text-xs">${message}</span>
+        </div>
+      `;
+    }
+
+    // Dashboard functions
+    async function loadQR() {
+      if (!isLoggedIn) return;
+      
+      try {
+        const res = await fetch('/qr');
+        console.log('📱 QR fetch status:', res.status);
+        
+        if (res.status === 401) {
+          console.log('🔒 Session expired, showing login');
+          showLogin();
+          return;
+        }
+        
+        if (!res.ok) {
+          console.log('❌ QR fetch failed:', res.status, res.statusText);
+          return;
+        }
+        
+        const data = await res.json();
+        console.log('📱 QR data:', data);
+        const qrcodeEl = document.getElementById('qrcode');
+        
+        if (data.status === 'pending') {
+          qrcodeEl.innerHTML = `
+            <img src="${data.qr}" alt="QR Code" class="w-full h-full object-contain rounded-xl">
+          `;
+          updateConnectionStatus('waiting', 'Point your phone to this screen to capture the code');
+        } else {
+          qrcodeEl.innerHTML = `
+            <div class="text-center" style="color: var(--wa-primary)">
+              <svg class="w-12 h-12 mx-auto mb-3" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <p class="font-medium text-gray-800 text-sm">WhatsApp Connected!</p>
+              <p class="text-xs text-gray-500 mt-1">Ready to send messages</p>
+            </div>
+          `;
+          updateConnectionStatus('connected', 'WhatsApp successfully connected');
+        }
+      } catch (error) {
+        console.error('❌ Error loading QR:', error);
+        document.getElementById('qrcode').innerHTML = `
+          <div class="text-center text-red-500">
+            <svg class="w-12 h-12 mx-auto mb-3" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+            </svg>
+            <p class="font-medium text-gray-800 text-sm">Error loading QR code</p>
+            <p class="text-xs text-gray-500 mt-1">Check your internet connection</p>
+          </div>
+        `;
+        updateConnectionStatus('error', 'Failed to load QR code');
+      }
+    }
+
+    async function logout() {
+      try {
+        const res = await fetch('/logout');
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('status').innerText = '✅ WhatsApp logged out successfully';
+          updateConnectionStatus('waiting', 'Waiting for new connection...');
+          setTimeout(() => loadQR(), 2000);
+        } else {
+          document.getElementById('status').innerText = '❌ Logout failed: ' + data.error;
+        }
+      } catch (error) {
+        document.getElementById('status').innerText = '❌ Error during logout';
+        console.error('Error logout:', error);
+      }
+    }
+
+    async function forceClearWA() {
+      if (!confirm('Are you sure you want to reset WhatsApp session? You will need to scan QR again.')) {
+        return;
+      }
+      
+      try {
+        document.getElementById('status').innerText = '🔄 Resetting WhatsApp session...';
+        updateConnectionStatus('waiting', 'Resetting WhatsApp connection...');
+        
+        const res = await fetch('/force-clear-wa');
+        const data = await res.json();
+        
+        if (data.success) {
+          document.getElementById('status').innerText = '✅ Session reset successfully';
+          document.getElementById('qrcode').innerHTML = `
+            <div id="loadingState" class="text-center">
+              <div class="flex justify-center space-x-1 mb-4">
+                <div class="w-2 h-2 rounded-full loading-dots" style="background-color: var(--wa-primary)"></div>
+                <div class="w-2 h-2 rounded-full loading-dots" style="background-color: var(--wa-primary)"></div>
+                <div class="w-2 h-2 rounded-full loading-dots" style="background-color: var(--wa-primary)"></div>
+              </div>
+              <p class="text-gray-500 text-xs">Loading new QR code...</p>
+            </div>
+          `;
+          
+          setTimeout(() => loadQR(), 3000);
+        } else {
+          document.getElementById('status').innerText = '❌ Reset failed: ' + data.error;
+        }
+      } catch (error) {
+        document.getElementById('status').innerText = '❌ Error during reset';
+        console.error('Error force clear:', error);
+      }
+    }
+
+    function logoutSession() {
+      if (confirm('Are you sure you want to logout from the system?')) {
+        window.location.href = '/auth-logout';
+      }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      checkLoginStatus();
+    });
+  </script>
+</body>
+</html>
